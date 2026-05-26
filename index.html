@@ -3,22 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lucky Cat Coffee & Kitchen | 24/7 Rustic Escape</title>
-    <meta name="description" content="Tempat nongkrong 24 jam di tengah Jakarta dengan kopi, comfort food, dan vibes yang bikin lupa waktu.">
+    <title>Coffee</title>
 
-    <!-- Preconnect & Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- GSAP for Animations -->
+<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-
-    <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <script>
@@ -26,682 +19,405 @@
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif'],
-                    },
-                    colors: {
-                        espresso: '#3E2723',
-                        cream: '#F5E6D3',
-                        olive: '#8A9A5B',
-                        amber: '#D97706',
-                        softblack: '#1A1A1A',
-                        darkbg: '#181412',
-                        darkcard: '#241D1A'
-                    }
+                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+                    colors: { espresso: '#3E2723', cream: '#F5E6D3', olive: '#8A9A5B', amber: '#D97706', darkbg: '#181412', darkcard: '#241D1A' }
                 }
             }
         }
     </script>
 
     <style>
-        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #8A9A5B; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #556B2F; }
-
-        /* Smooth Hide/Show utility */
-        .reveal { visibility: hidden; }
-
-        /* Glassmorphism */
-        .glass {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        /* Image hover zoom */
-        .img-hover-zoom {
-            overflow: hidden;
-        }
-        .img-hover-zoom img {
-            transition: transform 0.5s ease;
-        }
-        .img-hover-zoom:hover img {
-            transform: scale(1.05);
-        }
+        .gsap-reveal { visibility: hidden; } /* Menyembunyikan elemen sebelum di-reveal GSAP */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 
-    <!-- Theme Initialization Logic (Prevents FOUT/Flash of theme) -->
     <script>
-        // Check local storage or time to determine theme
+        // Logika Pilihan Tema Otomatis berdasarkan waktu (18:00 - 06:00 otomatis dark)
         const savedTheme = localStorage.getItem('theme');
         if (savedTheme === 'dark' || (!savedTheme && (new Date().getHours() >= 18 || new Date().getHours() < 6))) {
             document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
         }
     </script>
 </head>
 <body class="bg-cream text-espresso dark:bg-darkbg dark:text-cream transition-colors duration-500 overflow-x-hidden">
 
-    <!-- Navigation Bar -->
-    <nav class="fixed w-full z-50 transition-all duration-300 bg-transparent" id="navbar">
+    <nav
+        x-data="{ isScrolled: false, mobileMenuOpen: false }"
+        x-on:scroll.window="isScrolled = (window.scrollY > 20)"
+        :class="isScrolled ? 'bg-white shadow-md py-4 text-slate-800' : 'bg-transparent py-6 text-white'"
+        class="fixed w-full top-0 left-0 z-50 transition-all duration-300 ease-in-out font-sans"
+    >
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                <!-- Logo -->
-                <a href="#" class="flex items-center gap-2 cursor-pointer group">
-                    <i class="ph-fill ph-cat text-3xl text-amber transition-transform group-hover:scale-110"></i>
-                    <span class="font-serif font-bold text-xl tracking-tight text-white transition-colors duration-300" id="nav-logo">Lucky Cat.</span>
+            <div class="flex justify-between items-center">
+
+                <a href="#" class="flex items-center gap-2 font-bold text-xl tracking-tight transition-colors">
+                    <i class="ph-fill ph-cat text-2xl text-amber-500"></i>
+                    <span>Coffe</span>
                 </a>
 
-                <!-- Desktop Menu -->
-                <div class="hidden md:flex space-x-8 items-center" id="nav-links">
-                    <a href="#menu" class="text-white hover:text-amber transition-colors text-sm uppercase tracking-wider font-medium duration-300">Menu</a>
-                    <a href="#experience" class="text-white hover:text-amber transition-colors text-sm uppercase tracking-wider font-medium duration-300">Experience</a>
-                    <a href="#Reviews" class="text-white hover:text-amber transition-colors text-sm uppercase tracking-wider font-medium duration-300">Reviews</a>
-                    <a href="#location" class="text-white hover:text-amber transition-colors text-sm uppercase tracking-wider font-medium duration-300">Location</a>
-
-                    <!-- Manual Dark Mode Toggle Button -->
-                    <button id="theme-toggle" class="text-white hover:text-amber p-2 transition-colors duration-300" aria-label="Toggle Theme">
-                        <i class="ph ph-sun-dim text-xl hidden dark:block"></i>
-                        <i class="ph ph-moon text-xl block dark:hidden"></i>
-                    </button>
-
-                    <!-- 24/7 Badge -->
-                    <div class="flex items-center gap-2 bg-amber/10 border border-amber/30 px-3 py-1.5 rounded-full">
-                        <span class="relative flex h-2.5 w-2.5">
-                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber opacity-75"></span>
-                          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber"></span>
-                        </span>
-                        <span class="text-xs font-bold text-amber tracking-widest">OPEN 24/7</span>
-                    </div>
+                <div class="hidden md:flex items-center space-x-8 font-medium text-sm uppercase tracking-wider">
+                    <a href="#menu" class="hover:text-amber-500 transition-colors">Menu</a>
+                    <a href="#why-us" class="hover:text-amber-500 transition-colors">Why Us</a>
+                    <a href="#reviews" class="hover:text-amber-500 transition-colors">Reviews</a>
+                    <a href="#booking" class="bg-orange-500 text-white px-5 py-2 rounded-full normal-case tracking-normal hover:bg-red-600 transition-all shadow-md">Reservasi</a>
                 </div>
 
-                <!-- Mobile menu controls -->
-                <div class="md:hidden flex items-center gap-4">
-                    <!-- Manual Dark Mode Toggle for Mobile -->
-                    <button id="theme-toggle-mobile" class="text-white p-2 transition-colors duration-300" aria-label="Toggle Theme">
-                        <i class="ph ph-sun-dim text-xl hidden dark:block"></i>
-                        <i class="ph ph-moon text-xl block dark:hidden"></i>
-                    </button>
-                    <button class="text-2xl focus:outline-none text-white transition-colors duration-300" id="mobile-menu-btn" aria-label="Toggle Menu">
-                        <i class="ph ph-list"></i>
+                <div class="md:hidden flex items-center">
+                    <button
+                        x-on:click="mobileMenuOpen = !mobileMenuOpen"
+                        class="focus:outline-none p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                        aria-label="Toggle Menu"
+                    >
+                        <i x-show="!mobileMenuOpen" class="ph ph-list text-2xl"></i>
+                        <i x-show="mobileMenuOpen" class="ph ph-x text-2xl" x-cloak></i>
                     </button>
                 </div>
+
             </div>
         </div>
 
-        <!-- Mobile Menu Drawer Overlay -->
-        <div id="mobile-menu" class="fixed inset-0 z-50 bg-cream/95 dark:bg-darkbg/95 backdrop-blur-md transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-center items-center gap-8 md:hidden shadow-2xl">
-            <!-- Close Button Inside Drawer -->
-            <button id="mobile-menu-close" class="absolute top-6 right-6 text-3xl focus:outline-none text-espresso dark:text-cream" aria-label="Close Menu">
-                <i class="ph ph-x"></i>
-            </button>
+       <div
+    x-show="mobileMenuOpen"
+    x-transition:enter="transition ease-out duration-200"
+    x-transition:enter-start="opacity-0 -translate-y-4"
+    x-transition:enter-end="opacity-100 translate-y-0"
+    x-transition:leave="transition ease-in duration-150"
+    x-transition:leave-start="opacity-100 translate-y-0"
+    x-transition:leave-end="opacity-0 -translate-y-4"
+    x-cloak
 
-            <a href="#menu" class="mobile-link text-2xl font-serif font-bold hover:text-amber transition-colors">Menu</a>
-            <a href="#experience" class="mobile-link text-2xl font-serif font-bold hover:text-amber transition-colors">Experience</a>
-            <a href="#Reviews" class="mobile-link text-2xl font-serif font-bold hover:text-amber transition-colors">Reviews</a>
-            <a href="#location" class="mobile-link text-2xl font-serif font-bold hover:text-amber transition-colors">Location</a>
+    /* PERBAIKAN 1: Logika perubahan warna dipindah ke div utama ini */
+    :class="isScrolled ? 'bg-white text-slate-800 shadow-xl border-t border-gray-100' : 'bbg-transparent backdrop-blur-md text-white'"
+    class="md:hidden absolute top-full left-0 w-full transition-all duration-300"
+>
+    <div class="px-4 pt-4 pb-6 space-y-3 font-medium text-base">
 
-            <!-- 24/7 Badge in Mobile Menu -->
-            <div class="flex items-center gap-2 bg-amber/10 border border-amber/30 px-4 py-2 rounded-full mt-4">
-                <span class="relative flex h-3 w-3">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-3 w-3 bg-amber"></span>
-                </span>
-                <span class="text-sm font-bold text-amber tracking-widest">OPEN 24/7</span>
-            </div>
+        <a x-on:click="mobileMenuOpen = false" href="#menu"
+           :class="isScrolled ? 'hover:bg-amber-50 hover:text-amber-600' : 'hover:bg-white/10 hover:text-amber-400'"
+           class="block py-3 px-4 rounded-xl transition-colors">Menu</a>
+
+        <a x-on:click="mobileMenuOpen = false" href="#why-us"
+           :class="isScrolled ? 'hover:bg-amber-50 hover:text-amber-600' : 'hover:bg-white/10 hover:text-amber-400'"
+           class="block py-3 px-4 rounded-xl transition-colors">Why Us</a>
+
+        <a x-on:click="mobileMenuOpen = false" href="#reviews"
+           :class="isScrolled ? 'hover:bg-amber-50 hover:text-amber-600' : 'hover:bg-white/10 hover:text-amber-400'"
+           class="block py-3 px-4 rounded-xl transition-colors">Reviews</a>
+
+        <div class="pt-2">
+            <a x-on:click="mobileMenuOpen = false" href="#booking" class="block w-full text-center bg-orange-500 text-white py-3 rounded-xl font-bold shadow-md hover:bg-amber-600 transition-colors">Reservasi Meja</a>
+        </div>
+    </div>
+</div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section class="relative h-screen flex items-center justify-center overflow-hidden">
-        <div class="absolute inset-0 z-0">
-            <!-- High quality background placeholder -->
-            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=2000"
-                 alt="Lucky Cat Interior"
-                 class="w-full h-full object-cover object-center filter brightness-50 dark:brightness-35" />
-
-            <!-- Vignette overlay for cinematic feel -->
-            <div class="absolute inset-0 bg-gradient-to-t from-darkbg/50 via-transparent to-darkbg/60"></div>
-        </div>
-
-        <!-- Content -->
-        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto flex flex-col items-center mt-16">
-            <span class="text-amber font-semibold tracking-widest uppercase text-xs sm:text-sm mb-4 reveal hero-elem">Plaza Festival, Kuningan</span>
-            <h1 class="text-4xl md:text-7xl font-serif font-bold text-white mb-6 leading-tight reveal hero-elem">
-                Coffee. Comfort. <br/> <span class="italic text-amber">Conversations at 2AM.</span>
-            </h1>
-            <p class="text-base md:text-xl text-gray-200 font-light mb-10 max-w-2xl reveal hero-elem leading-relaxed">
-                Tempat nongkrong 24 jam di tengah Jakarta Selatan dengan interior rustic 2 lantai, comfort food legendaris, dan sirkulasi udara yang nyaman.
-            </p>
-
-            <div class="flex flex-col sm:flex-row gap-4 reveal hero-elem w-full justify-center px-6 sm:px-0">
-                <a href="#menu" class="px-8 py-4 bg-amber hover:bg-amber/90 text-white rounded-full font-medium transition-all text-center shadow-[0_0_20px_rgba(217,119,6,0.3)]">
-                    Lihat Menu
-                </a>
-                <a href="#location" class="px-8 py-4 glass text-white hover:bg-white/10 rounded-full font-medium transition-all flex items-center justify-center gap-2">
-                    <i class="ph ph-map-pin"></i> Rute ke Lokasi
-                </a>
-            </div>
+    <section class="relative h-screen flex items-center justify-center">
+        <div class="absolute inset-0"><img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=2000" class="w-full h-full object-cover brightness-50 dark:brightness-35"></div>
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto flex flex-col items-center">
+            <span class="text-amber font-semibold tracking-widest uppercase text-sm mb-4 hero-elem">Plaza Festival, Kuningan</span>
+            <h1 class="text-4xl md:text-7xl font-serif font-bold text-white mb-6 hero-elem">Coffee. Comfort. <br/> <span class="italic text-amber">Conversations at 2AM.</span></h1>
+            <div class="flex flex-col sm:flex-row gap-4 hero-elem"><a href="#menu" class="px-8 py-4 bg-amber text-white rounded-full font-medium hover:scale-105 transition-transform">Lihat Menu</a><a href="#booking" class="px-8 py-4 bg-olive text-white rounded-full font-medium hover:scale-105 transition-transform">Reservasi Meja</a></div>
         </div>
     </section>
 
-    <!-- Live Crowd Vibe Section -->
-    <section class="py-10 bg-white dark:bg-darkcard border-y border-gray-200 dark:border-gray-800 transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
-
-                <div class="flex items-center gap-4">
-                    <div class="p-3 bg-olive/10 rounded-xl text-olive flex-shrink-0">
-                        <i class="ph ph-users-three text-3xl"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Live Vibe Indicator</h3>
-                        <div class="flex flex-wrap items-center gap-2 mt-1" id="crowd-indicator">
-                            <!-- Injected dynamically by Javascript -->
-                            <span class="text-lg font-bold">Checking vibes...</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="text-sm text-gray-500 dark:text-gray-400 max-w-md text-center lg:text-right border-l-0 lg:border-l border-gray-300 dark:border-gray-700 pl-0 lg:pl-6">
-                    Membantu mengelola ekspektasi waktu kunjung Anda. Kami senantiasa berkomitmen menyajikan kehangatan terbaik bagi Anda.
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- How We Serve You Section -->
-    <section id="experience" class="py-24 relative bg-cream dark:bg-darkbg/50 transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16 reveal">
-                <h2 class="text-3xl md:text-4xl font-serif font-bold mb-4">How We Serve You</h2>
-                <p class="text-gray-600 dark:text-gray-400">Ikuti langkah sederhana ini untuk kenyamanan memesan Anda.</p>
+    <section id="why-us" class="py-24 bg-white dark:bg-darkcard overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16 gsap-reveal">
+                <span class="uppercase tracking-[0.3em] text-amber text-sm font-semibold">Why Lucky Cat?</span>
+                <h2 class="text-4xl md:text-5xl font-serif font-bold mt-4 leading-tight">Kenapa Orang Selalu <br class="hidden md:block"> Balik Lagi ke Coffe?</h2>
+                <p class="mt-6 text-gray-500 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">Lebih dari sekadar tempat ngopi. Lucky Cat adalah ruang buat kerja, nongkrong, healing, ngobrol sampai pagi, atau sekadar menikmati suasana Jakarta yang nggak pernah tidur.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-                <!-- Connecting Line (Desktop) -->
-                <div class="hidden md:block absolute top-1/2 left-0 w-full h-0.5 bg-gray-200 dark:bg-gray-800 -z-10 -translate-y-1/2"></div>
-
-                <!-- Step 1 -->
-                <div class="bg-white dark:bg-darkcard p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 text-center reveal transform hover:-translate-y-2 transition-all">
-                    <div class="w-16 h-16 mx-auto bg-amber text-white rounded-2xl flex items-center justify-center text-2xl font-bold mb-6 shadow-lg shadow-amber/20 rotate-3">
-                        <i class="ph ph-armchair"></i>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="group relative p-8 rounded-3xl bg-cream dark:bg-darkbg border border-transparent hover:border-amber/30 transition-all duration-500 hover:-translate-y-2 gsap-reveal overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-amber/5 rounded-full blur-3xl"></div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 rounded-2xl bg-amber/10 flex items-center justify-center text-amber text-4xl group-hover:scale-110 transition duration-500"><i class="ph-fill ph-coffee"></i></div>
+                        <h3 class="font-bold text-2xl mt-6 mb-4">Specialty Coffee</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">Menggunakan biji kopi berkualitas dengan rasa yang konsisten. Dari flat white creamy sampai long black yang bold — cocok buat nemenin pagi sampai tengah malam.</p>
                     </div>
-                    <h3 class="text-xl font-bold mb-2">1. Pilih Tempat Nyaman</h3>
-                    <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">Lantai 1 ber-AC dingin & sejuk, Lantai 2 memiliki smoking area dengan sirkulasi udara lancar.</p>
                 </div>
-
-                <!-- Step 2 -->
-                <div class="bg-white dark:bg-darkcard p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 text-center reveal transform hover:-translate-y-2 transition-all delay-100">
-                    <div class="w-16 h-16 mx-auto bg-olive text-white rounded-2xl flex items-center justify-center text-2xl font-bold mb-6 shadow-lg shadow-olive/20 -rotate-3">
-                        <i class="ph ph-receipt"></i>
+                <div class="group relative p-8 rounded-3xl bg-cream dark:bg-darkbg border border-transparent hover:border-amber/30 transition-all duration-500 hover:-translate-y-2 gsap-reveal overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-olive/10 rounded-full blur-3xl"></div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 rounded-2xl bg-amber/10 flex items-center justify-center text-amber text-4xl group-hover:scale-110 transition duration-500"><i class="ph-fill ph-moon-stars"></i></div>
+                        <h3 class="font-bold text-2xl mt-6 mb-4">Open 24 Hours</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">Tempat ideal buat night owl Jakarta. Mau nongkrong habis kerja, nugas sampai subuh, atau cari suasana tenang jam 2 pagi — Coffe selalu buka.</p>
                     </div>
-                    <h3 class="text-xl font-bold mb-2">2. Pesan di Kasir</h3>
-                    <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">Catat nomor meja Anda, lakukan pemesanan serta transaksi langsung di kasir lantai 1.</p>
                 </div>
-
-                <!-- Step 3 -->
-                <div class="bg-white dark:bg-darkcard p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 text-center reveal transform hover:-translate-y-2 transition-all delay-200">
-                    <div class="w-16 h-16 mx-auto bg-espresso dark:bg-white text-cream dark:text-espresso rounded-2xl flex items-center justify-center text-2xl font-bold mb-6 shadow-lg rotate-3">
-                        <i class="ph ph-coffee"></i>
+                <div class="group relative p-8 rounded-3xl bg-cream dark:bg-darkbg border border-transparent hover:border-amber/30 transition-all duration-500 hover:-translate-y-2 gsap-reveal overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-amber/10 rounded-full blur-3xl"></div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 rounded-2xl bg-amber/10 flex items-center justify-center text-amber text-4xl group-hover:scale-110 transition duration-500"><i class="ph-fill ph-wifi-high"></i></div>
+                        <h3 class="font-bold text-2xl mt-6 mb-4">Work Friendly</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">Wifi cepat, colokan melimpah, seating luas, dan ambience nyaman bikin tempat ini cocok buat kerja remote, meeting, atau ngerjain tugas.</p>
                     </div>
-                    <h3 class="text-xl font-bold mb-2">3. Kami Antar</h3>
-                    <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">Kembalilah ke meja Anda yang sejuk. Pramusaji ramah kami akan mengantarkan pesanan segera.</p>
+                </div>
+                <div class="group relative p-8 rounded-3xl bg-cream dark:bg-darkbg border border-transparent hover:border-amber/30 transition-all duration-500 hover:-translate-y-2 gsap-reveal overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-amber/10 rounded-full blur-3xl"></div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 rounded-2xl bg-amber/10 flex items-center justify-center text-amber text-4xl group-hover:scale-110 transition duration-500"><i class="ph-fill ph-camera"></i></div>
+                        <h3 class="font-bold text-2xl mt-6 mb-4">Rustic Aesthetic</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">Interior rustic modern dengan lighting hangat, pohon indoor, dan vibes cozy yang bikin setiap sudutnya Instagramable sekaligus relaxing.</p>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
 
-    <!-- Menu Highlights -->
-    <section id="menu" class="py-24 bg-gray-50 dark:bg-[#1f1a18] transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row justify-between items-end mb-12 reveal">
-                <div>
-                    <h2 class="text-3xl md:text-5xl font-serif font-bold mb-4">Signature Menu</h2>
-                    <p class="text-gray-600 dark:text-gray-400 max-w-lg">Sajian andalan berkonversi tinggi dan dirancang higienis menggunakan bahan berkualitas terbaik.</p>
-                </div>
-                <span class="hidden md:flex items-center gap-2 text-amber font-medium">
-                    Sajian Premium Bebas Khawatir <i class="ph ph-shield-check text-xl"></i>
-                </span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Menu Card 1 -->
-                <div class="bg-white dark:bg-darkcard rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-800 group reveal img-hover-zoom">
-                    <div class="relative h-64">
-                        <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&q=80" alt="Flat White" class="w-full h-full object-cover">
-                        <div class="absolute top-4 right-4 bg-white/90 dark:bg-darkcard/90 backdrop-blur text-xs font-bold px-3 py-1 rounded-full text-espresso dark:text-cream shadow-sm flex items-center gap-1">
-                            <i class="ph-fill ph-seal-check text-green-600"></i> Halal
-                        </div>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="font-bold text-lg">Signature Flat White</h3>
-                            <span class="font-medium text-amber">45k</span>
-                        </div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Rasio espresso robust & creamy milk yang sempurna. Kehangatan terbaik pukul 2 pagi.</p>
+            <div class="mt-20 grid lg:grid-cols-2 gap-8 items-center">
+                <div class="relative rounded-[2rem] overflow-hidden h-[400px] gsap-reveal">
+                    <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&q=80&w=1200" class="w-full h-full object-cover hover:scale-105 transition duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
+                    <div class="absolute bottom-8 left-8 text-white">
+                        <span class="uppercase tracking-[0.3em] text-xs text-amber">Jakarta Night Vibes</span>
+                        <h3 class="text-3xl font-serif font-bold mt-3 leading-tight">Coffee tastes better <br> after midnight.</h3>
                     </div>
                 </div>
 
-                <!-- Menu Card 2 -->
-                <div class="bg-white dark:bg-darkcard rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-800 group reveal img-hover-zoom">
-                    <div class="relative h-64">
-                        <img src="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=500&q=80" alt="Pan Seared Salmon" class="w-full h-full object-cover">
-                        <div class="absolute top-4 right-4 bg-white/90 dark:bg-darkcard/90 backdrop-blur text-xs font-bold px-3 py-1 rounded-full text-espresso dark:text-cream shadow-sm flex items-center gap-1">
-                            <i class="ph-fill ph-seal-check text-green-600"></i> Halal
-                        </div>
+                <div class="gsap-reveal">
+                    <span class="uppercase tracking-[0.3em] text-amber text-sm font-semibold">More Than A Cafe</span>
+                    <h2 class="text-4xl md:text-5xl font-serif font-bold mt-4 leading-tight">Tempat yang bikin <br> susah pulang.</h2>
+                    <p class="mt-6 text-gray-500 dark:text-gray-400 leading-relaxed">Banyak orang datang ke Lucky Cat bukan cuma buat kopi. Mereka datang karena suasananya. Tempat ini terasa hidup — ada yang kerja dengan laptop, ngobrol santai, ketawa bareng teman, sampai menikmati kota Jakarta yang masih terjaga.</p>
+                    <div class="mt-8 flex flex-wrap gap-4">
+                        <div class="px-5 py-3 rounded-full bg-amber/10 text-amber font-medium text-sm">✦ Cozy Atmosphere</div>
+                        <div class="px-5 py-3 rounded-full bg-olive/10 text-olive font-medium text-sm">✦ 24 Hour Cafe</div>
+                        <div class="px-5 py-3 rounded-full bg-amber/10 text-amber font-medium text-sm">✦ Best for Hangout</div>
                     </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="font-bold text-lg">Pan Seared Salmon</h3>
-                            <span class="font-medium text-amber">110k</span>
-                        </div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Crispy skin salmon premium, mashed potato lembut berpadu gurih creamy spinach.</p>
-                    </div>
-                </div>
-
-                <!-- Menu Card 3 -->
-                <div class="bg-white dark:bg-darkcard rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-800 group reveal img-hover-zoom">
-                    <div class="relative h-64">
-                        <img src="https://images.unsplash.com/photo-1543362906-acfc16c67564?w=500&q=80" alt="Nasi Lemak Malaca" class="w-full h-full object-cover">
-                        <div class="absolute top-4 right-4 bg-white/90 dark:bg-darkcard/90 backdrop-blur text-xs font-bold px-3 py-1 rounded-full text-espresso dark:text-cream shadow-sm flex items-center gap-1">
-                            <i class="ph-fill ph-seal-check text-green-600"></i> Halal
-                        </div>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="font-bold text-lg">Nasi Lemak Malaca</h3>
-                            <span class="font-medium text-amber">65k</span>
-                        </div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Nasi gurih rempah autentik, ayam krispi juicy, dipadukan sambal spesial.</p>
-                    </div>
-                </div>
-
-                <!-- Menu Card 4 -->
-                <div class="bg-white dark:bg-darkcard rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-800 group reveal img-hover-zoom">
-                    <div class="relative h-64">
-                        <img src="https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=500&q=80" alt="Tiramisu Cake" class="w-full h-full object-cover">
-                        <div class="absolute top-4 right-4 bg-white/90 dark:bg-darkcard/90 backdrop-blur text-xs font-bold px-3 py-1 rounded-full text-espresso dark:text-cream shadow-sm flex items-center gap-1">
-                            <i class="ph-fill ph-seal-check text-green-600"></i> Halal
-                        </div>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="font-bold text-lg">Tiramisu Cake</h3>
-                            <span class="font-medium text-amber">55k</span>
-                        </div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Dessert klasik dengan keju mascarpone lumer, wangi espresso harum melimpah.</p>
+                    <div class="mt-10 flex flex-col sm:flex-row gap-4">
+                        <a href="#booking" class="px-8 py-4 bg-amber text-white rounded-full font-semibold hover:scale-105 transition-transform shadow-lg shadow-amber/20 text-center">Reserve Your Spot</a>
+                        <a href="#menu" class="px-8 py-4 border border-gray-300 dark:border-gray-700 rounded-full font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition duration-300 text-center">Explore Menu</a>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Reviews Section -->
-    <section id="Reviews" class="py-24 relative overflow-hidden bg-cream dark:bg-darkbg transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16 reveal">
-                <div class="flex justify-center items-center gap-2 text-amber mb-2 text-xl">
-                    <i class="ph-fill ph-star"></i>
-                    <i class="ph-fill ph-star"></i>
-                    <i class="ph-fill ph-star"></i>
-                    <i class="ph-fill ph-star"></i>
-                    <i class="ph-fill ph-star-half"></i>
-                </div>
-                <h2 class="text-3xl md:text-4xl font-serif font-bold mb-4">4.4 dari 5.700+ Ulasan</h2>
-                <p class="text-gray-600 dark:text-gray-400">Bagaimana kata mereka tentang keramahan pelayanan kami?</p>
+    <section id="menu" class="py-24 bg-gray-50 dark:bg-[#1f1a18]">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between mb-12 gap-6 gsap-reveal">
+                <h2 class="text-3xl md:text-5xl font-serif font-bold">Best Menu</h2>
+
             </div>
+            <div class="flex overflow-x-auto gap-2 pb-6 no-scrollbar gsap-reveal" id="category-tabs">
+                <button class="tab-btn px-6 py-3 rounded-full text-sm font-medium bg-amber text-white whitespace-nowrap" data-category="all">Semua</button>
+                <button class="tab-btn px-6 py-3 rounded-full text-sm font-medium bg-white dark:bg-darkcard border dark:border-gray-800 whitespace-nowrap" data-category="brunch">Brunch</button>
+                <button class="tab-btn px-6 py-3 rounded-full text-sm font-medium bg-white dark:bg-darkcard border dark:border-gray-800 whitespace-nowrap" data-category="main">Main Course</button>
+                <button class="tab-btn px-6 py-3 rounded-full text-sm font-medium bg-white dark:bg-darkcard border dark:border-gray-800 whitespace-nowrap" data-category="drinks">Drinks</button>
+                <button class="tab-btn px-6 py-3 rounded-full text-sm font-medium bg-white dark:bg-darkcard border dark:border-gray-800 whitespace-nowrap" data-category="pastry">Pastry</button>
+            </div>
+            <div id="dynamic-menu-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+    </section>
 
-            <!-- Review Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Review 1 -->
-                <div class="bg-[#FFF9C4] dark:bg-[#4A401C] text-gray-800 dark:text-cream p-8 rounded-tr-3xl rounded-bl-3xl shadow-md rotate-1 hover:rotate-0 transition-all reveal">
-                    <i class="ph-fill ph-quotes text-3xl text-amber/50 mb-4 block"></i>
-                    <p class="font-medium text-lg leading-relaxed mb-6">"Pelayanan luar biasa. Mas Caca ramah dan sigap banget bersihin meja. Kopi susunya enak. Jujur tempat PW (posisi wenak) banget buat nugas malam."</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-amber text-white rounded-full flex items-center justify-center font-bold">AR</div>
-                        <div>
-                            <p class="font-bold text-sm">Ahmad R.</p>
-                            <p class="text-xs opacity-75">Local Guide</p>
-                        </div>
-                    </div>
+    <section id="booking" class="py-24 bg-white dark:bg-darkcard">
+        <div class="max-w-7xl mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center">
+            <div class="gsap-reveal">
+                <h2 class="text-4xl font-serif font-bold mb-6">Secured Seating</h2>
+                <p class="text-gray-600 dark:text-gray-400 mb-8">Amankan meja Anda di lantai 1 (AC) atau lantai 2 (Smoking Area).</p>
+                <a href="tel:02152961475" class="text-2xl font-bold text-amber"></a>
+            </div>
+            <form id="booking-form" class="space-y-4 gsap-reveal p-8 bg-cream/20 dark:bg-darkbg/40 rounded-3xl border dark:border-gray-800">
+                <input type="text" id="book-name" required placeholder="Nama" class="w-full p-3 rounded-xl border dark:bg-darkcard dark:border-gray-800 outline-none focus:border-amber">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="date" id="book-date" required class="p-3 rounded-xl border dark:bg-darkcard dark:border-gray-800 outline-none focus:border-amber">
+                    <input type="time" id="book-time" required class="p-3 rounded-xl border dark:bg-darkcard dark:border-gray-800 outline-none focus:border-amber">
                 </div>
+                <button type="submit" class="w-full py-4 bg-green-600 text-white rounded-full font-bold hover:bg-green-700 transition-colors">WhatsApp Reservation</button>
+            </form>
+        </div>
+    </section>
 
-                <!-- Review 2 -->
-                <div class="bg-[#E1F5FE] dark:bg-[#1E3A4C] text-gray-800 dark:text-cream p-8 rounded-tl-3xl rounded-br-3xl shadow-md -rotate-2 hover:rotate-0 transition-all reveal delay-100">
-                    <i class="ph-fill ph-quotes text-3xl text-blue-400/50 mb-4 block"></i>
-                    <p class="font-medium text-lg leading-relaxed mb-6">"Suka banget sama vibe rustic-nya! Lantai 2 luas dan colokan banyak. Nasi lemaknya recommended. Sering ke sini jumat malam emang rame tapi worth it."</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">NV</div>
-                        <div>
-                            <p class="font-bold text-sm">Nadia V.</p>
-                            <p class="text-xs opacity-75">via Google Maps</p>
-                        </div>
-                    </div>
+    <section id="reviews" class="py-24 bg-cream dark:bg-darkbg">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h2 class="text-3xl font-serif font-bold mb-12 gsap-reveal">What They Say</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white dark:bg-darkcard p-8 rounded-3xl shadow-sm gsap-reveal rotate-1 hover:shadow-lg transition-shadow">
+                    <p class="italic mb-4">"Kopi susunya juara, tempat paling asik buat nugas subuh."</p>
+                    <p class="font-bold">- Ahmad R.</p>
                 </div>
-
-                <!-- Review 3 -->
-                <div class="bg-[#FCE4EC] dark:bg-[#4E2A36] text-gray-800 dark:text-cream p-8 rounded-xl shadow-md rotate-2 hover:rotate-0 transition-all reveal delay-200">
-                    <i class="ph-fill ph-quotes text-3xl text-pink-400/50 mb-4 block"></i>
-                    <p class="font-medium text-lg leading-relaxed mb-6">"Interior super aesthetic, bener-bener berasa escape dari hiruk pikuk Jaksel. Staffnya informatif pas jelasin menu. Tiramisu cake-nya lumer."</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-pink-500 text-white rounded-full flex items-center justify-center font-bold">DD</div>
-                        <div>
-                            <p class="font-bold text-sm">Dimas D.</p>
-                            <p class="text-xs opacity-75">Food Blogger</p>
-                        </div>
-                    </div>
+                <div class="bg-white dark:bg-darkcard p-8 rounded-3xl shadow-sm gsap-reveal -rotate-1 hover:shadow-lg transition-shadow">
+                    <p class="italic mb-4">"Vibe rustic-nya dapet banget. Nasi Lemak-nya wajib coba!"</p>
+                    <p class="font-bold">- Nadia V.</p>
+                </div>
+                <div class="bg-white dark:bg-darkcard p-8 rounded-3xl shadow-sm gsap-reveal rotate-1 hover:shadow-lg transition-shadow">
+                    <p class="italic mb-4">"Staff ramah, colokan banyak, wifi kenceng. Best 24h cafe."</p>
+                    <p class="font-bold">- Dimas D.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Footer Section -->
-    <footer id="location" class="bg-espresso dark:bg-[#110E0C] text-cream pt-20 pb-10 border-t border-gray-800 transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 mb-16">
-
-                <div class="lg:col-span-5">
-                    <div class="flex items-center gap-2 mb-6">
-                        <i class="ph-fill ph-cat text-4xl text-amber"></i>
-                        <span class="font-serif font-bold text-3xl tracking-tight text-white">Lucky Cat.</span>
-                    </div>
-                    <p class="text-cream/70 mb-8 max-w-sm leading-relaxed">
-                        Menyeduh kopi dan menemani obrolanmu 24 jam sehari. Titik temu rustic hangat di jantung Jakarta Selatan.
-                    </p>
-                    <div class="flex space-x-4">
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-amber hover:text-white transition-colors" aria-label="Instagram">
-                            <i class="ph-fill ph-instagram-logo text-xl"></i>
-                        </a>
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-amber hover:text-white transition-colors" aria-label="TikTok">
-                            <i class="ph-fill ph-tiktok-logo text-xl"></i>
-                        </a>
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-amber hover:text-white transition-colors" aria-label="WhatsApp">
-                            <i class="ph-fill ph-whatsapp-logo text-xl"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-4">
-                    <h4 class="text-white font-bold text-lg mb-6 uppercase tracking-wider">Lokasi & Parkir</h4>
-                    <ul class="space-y-4 text-cream/80">
-                        <li class="flex items-start gap-3">
-                            <i class="ph ph-map-pin text-amber text-xl mt-1 flex-shrink-0"></i>
-                            <p class="leading-relaxed">Plaza Festival, Parkir Selatan<br>Jl. H. R. Rasuna Said No.22, Kuningan, Jakarta Selatan 12940</p>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <i class="ph ph-car text-amber text-xl mt-1 flex-shrink-0"></i>
-                            <div>
-                                <p class="font-medium text-white mb-1">Tips Parkir Bebas Ribet:</p>
-                                <p class="text-sm leading-relaxed">Akses masuk terbaik lewat <strong>Parkir Selatan Plaza Festival</strong>. Lebih dekat dan langsung menghadap kafe tanpa memutar mall.</p>
-                            </div>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <i class="ph ph-phone text-amber text-xl flex-shrink-0"></i>
-                            <p>(021) 52961475</p>
-                        </li>
-                    </ul>
-                </div>
-
-                <div class="lg:col-span-3">
-                    <h4 class="text-white font-bold text-lg mb-6 uppercase tracking-wider">Pesan Online</h4>
-                    <p class="text-cream/80 text-sm mb-4 leading-relaxed">Sedang mager keluar kosan? Kami siap antar menu favorit ke tempat tinggal Anda.</p>
-                    <div class="flex flex-col gap-3">
-                        <a href="#" class="px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl font-medium flex items-center gap-2 transition-colors">
-                            <i class="ph-fill ph-moped text-xl"></i> Pesan via GoFood
-                        </a>
-                        <a href="#" class="px-4 py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl font-medium flex items-center gap-2 transition-colors">
-                            <i class="ph-fill ph-motorcycle text-xl"></i> Pesan via GrabFood
-                        </a>
-                    </div>
+    <footer id="location" class="bg-espresso dark:bg-[#110E0C] text-cream pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-4 grid md:grid-cols-3 gap-12 border-b border-white/10 pb-12">
+            <div>
+                <h4 class="font-serif font-bold text-2xl mb-6">Coffe.</h4>
+                <p class="opacity-70 text-sm">Jakarta</p>
+            </div>
+            <div>
+                <h4 class="font-bold mb-6">Contact</h4>
+                <p class="opacity-70 text-sm"></p>
+                <div class="flex gap-4 mt-4 text-2xl">
+                    <a href="#" class="hover:text-amber transition-colors"><i class="ph ph-instagram-logo"></i></a>
+                    <a href="#" class="hover:text-amber transition-colors"><i class="ph ph-whatsapp-logo"></i></a>
                 </div>
             </div>
-
-            <div class="pt-8 border-t border-white/10 text-center text-sm text-cream/50">
-                <p>&copy; <span id="year"></span> Lucky Cat Coffee & Kitchen. All rights reserved.</p>
+            <div>
+                <h4 class="font-bold mb-6">Order Online</h4>
+                <div class="flex flex-col gap-2">
+                    <span class="text-green-500 font-bold text-sm">GoFood</span>
+                    <span class="text-green-400 font-bold text-sm">GrabFood</span>
+                </div>
             </div>
         </div>
+        <div class="text-center pt-8 text-xs opacity-40">&copy; <span id="year"></span>Coffee</div>
     </footer>
 
-    <!-- Midnight Radio Feature (Floating Button) -->
-    <div class="fixed bottom-6 right-6 z-50">
-        <button id="radio-btn" class="w-14 h-14 bg-amber hover:bg-amber/90 text-white rounded-full shadow-[0_4px_20px_rgba(217,119,6,0.5)] flex items-center justify-center transition-transform hover:scale-110 relative group">
-            <i class="ph-fill ph-music-notes text-2xl"></i>
-
-            <!-- Tooltip -->
-            <div class="absolute right-full mr-4 top-1/2 -translate-y-1/2 w-48 bg-white dark:bg-darkcard text-espresso dark:text-cream text-sm p-3 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all pointer-events-none transform translate-x-2 group-hover:translate-x-0 border border-gray-100 dark:border-gray-800">
-                <p class="font-bold mb-1">Midnight Radio</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400">Putar lofi santai untuk menemani waktu tugas/kerjamu.</p>
-            </div>
-
-            <!-- Pulsing rings when playing -->
-            <div id="radio-pulse" class="absolute inset-0 rounded-full border-2 border-amber animate-ping hidden"></div>
-        </button>
-    </div>
-
-    <!-- Hidden audio element for simulation -->
-    <audio id="bg-audio" loop>
-        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg">
-    </audio>
-
     <script>
-        document.getElementById('year').textContent = new Date().getFullYear();
+        const menuData = [
+            { name: "Breakfast", price: "55K", category: "brunch", desc: "Sausage, eggs, toast, and salad.", img: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=500" },
+            { name: "Chicken", price: "35K", category: "brunch", desc: "Deep fried wings with BBQ sauce.", img: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=500" },
+            { name: "Salmon", price: "214K", category: "main", desc: "Salmon with spinach & potatoes.", img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=500" },
+            { name: "Fried Rice", price: "89K", category: "main", desc: "Indonesian smoky brisket rice.", img: "https://images.unsplash.com/photo-1600891964599-f61ba0e24092?w=500" },
+            { name: "Spaghetti ", price: "25K", category: "main", desc: "Creamy pasta with beef bacon.", img: "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=500" },
+            { name: "Latte", price: "15K", category: "drinks", desc: "Frozen espresso blocks & milk.", img: "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=500" },
+            { name: "Coffee", price: "48K", category: "drinks", desc: "Double shot with microfoam.", img: "https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500" },
+            { name: "Tiramisu ", price: "20K", category: "pastry", desc: "Espresso mascarpone filling.", img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500" },
+            { name: "Red Velvet Cake", price: "38K", category: "pastry", desc: "Layered cocoa sponge.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTlW-RGiRfos0_CWXEtQ3KCTz0PcMdqT7U2G8X5Uscf_JA5K2YPeq5lrQ6lbXhb9hL8UQi_FgPbaHbynb5WHnedO5gfKR9bcz8yuWLAWNE0VQ&s=10w=500" }
+        ];
 
-        // 1. Live Crowd Logic Indicator based on Time and Day
-        const updateCrowdIndicator = () => {
-            const now = new Date();
-            const h = now.getHours();
-            const d = now.getDay(); // 0 = Sun, 5 = Fri, 6 = Sat
-
-            const indicator = document.getElementById('crowd-indicator');
-            let statusHTML = '';
-
-            if ((d === 5 || d === 6) && (h >= 19 || h <= 1)) {
-                // Friday/Sat Night
-                statusHTML = `
-                    <span class="w-3 h-3 rounded-full bg-red-500 animate-pulse"></span>
-                    <span class="text-red-500 font-bold">Overcrowded (Sangat Ramai)</span>
-                    <span class="text-sm text-gray-500 dark:text-gray-400 ml-2">- Sedang ramai-ramainya. Mohon bersiap untuk antrean di kasir.</span>
-                `;
-            } else if (h >= 12 && h <= 15) {
-                // Lunch rush
-                statusHTML = `
-                    <span class="w-3 h-3 rounded-full bg-yellow-500 animate-pulse"></span>
-                    <span class="text-yellow-600 dark:text-yellow-500 font-bold">Cukup Ramai</span>
-                    <span class="text-sm text-gray-500 dark:text-gray-400 ml-2">- Meja masih banyak tersedia, antrean kasir normal.</span>
-                `;
-            } else if (h >= 2 && h <= 6) {
-                // Midnight dead hours
-                statusHTML = `
-                    <span class="w-3 h-3 rounded-full bg-blue-500"></span>
-                    <span class="text-blue-600 dark:text-blue-400 font-bold">Quiet & Cozy (Tenang)</span>
-                    <span class="text-sm text-gray-500 dark:text-gray-400 ml-2">- Waktu syahdu terbaik untuk fokus nugas atau curhat semalaman.</span>
-                `;
-            } else {
-                // Normal
-                statusHTML = `
-                    <span class="w-3 h-3 rounded-full bg-green-500"></span>
-                    <span class="text-green-600 dark:text-green-400 font-bold">Kondusif & Relaxed</span>
-                    <span class="text-sm text-gray-500 dark:text-gray-400 ml-2">- Suasana sejuk dan lega, tempat yang sempurna untuk bersantai.</span>
-                `;
-            }
-
-            indicator.innerHTML = statusHTML;
+        const renderMenu = (cat = "all", search = "") => {
+            const container = document.getElementById('dynamic-menu-container');
+            if(!container) return;
+            container.innerHTML = "";
+            const filtered = menuData.filter(i => (cat === "all" || i.category === cat) && i.name.toLowerCase().includes(search.toLowerCase()));
+            filtered.forEach(i => {
+                container.innerHTML += `
+                    <div class="bg-white dark:bg-darkcard rounded-3xl overflow-hidden border dark:border-gray-800 shadow-sm hover:shadow-lg transition-shadow">
+                        <div class="h-40 overflow-hidden"><img src="${i.img}" class="w-full h-full object-cover hover:scale-110 transition-transform duration-500" alt="${i.name}"></div>
+                        <div class="p-5">
+                            <div class="flex justify-between font-bold"><span class="text-sm md:text-base">${i.name}</span><span class="text-amber text-sm md:text-base">${i.price}</span></div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 line-clamp-2">${i.desc}</p>
+                        </div>
+                    </div>`;
+            });
         };
-        updateCrowdIndicator();
 
-        // 2. Navbar Scroll Effect with theme-aware contrast adaptation
-        const navbar = document.getElementById('navbar');
-        const navLogo = document.getElementById('nav-logo');
-        const navLinks = document.querySelectorAll('#nav-links a');
-        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-        const themeToggleBtn = document.getElementById('theme-toggle');
-        const themeToggleMobileBtn = document.getElementById('theme-toggle-mobile');
+        const updateNav = () => {
+            const nav = document.getElementById('navbar');
+            const navItems = document.querySelectorAll('.nav-item, #nav-logo, #mobile-controls button');
+            if(!nav) return;
 
-        window.addEventListener('scroll', () => {
             if (window.scrollY > 50) {
-                // Scrolled position: opaque navbar, matching current theme
-                navbar.classList.add('bg-cream/90', 'dark:bg-darkbg/90', 'backdrop-blur-md', 'shadow-sm', 'border-b', 'border-gray-200/50', 'dark:border-gray-800/50');
-                navbar.classList.remove('bg-transparent');
-
-                navLogo.classList.remove('text-white');
-                navLogo.classList.add('text-espresso', 'dark:text-cream');
-
-                navLinks.forEach(link => {
-                    link.classList.remove('text-white');
-                    link.classList.add('text-espresso', 'dark:text-cream');
-                });
-
-                mobileMenuBtn.classList.remove('text-white');
-                mobileMenuBtn.classList.add('text-espresso', 'dark:text-cream');
-
-                themeToggleBtn.classList.remove('text-white');
-                themeToggleBtn.classList.add('text-espresso', 'dark:text-cream');
-
-                themeToggleMobileBtn.classList.remove('text-white');
-                themeToggleMobileBtn.classList.add('text-espresso', 'dark:text-cream');
-            } else {
-                // Top position: transparent navbar, pure white text for solid contrast on dark hero image
-                navbar.classList.remove('bg-cream/90', 'dark:bg-darkbg/90', 'backdrop-blur-md', 'shadow-sm', 'border-b', 'border-gray-200/50', 'dark:border-gray-800/50');
-                navbar.classList.add('bg-transparent');
-
-                navLogo.classList.add('text-white');
-                navLogo.classList.remove('text-espresso', 'dark:text-cream');
-
-                navLinks.forEach(link => {
-                    link.classList.add('text-white');
-                    link.classList.remove('text-espresso', 'dark:text-cream');
-                });
-
-                mobileMenuBtn.classList.add('text-white');
-                mobileMenuBtn.classList.remove('text-espresso', 'dark:text-cream');
-
-                themeToggleBtn.classList.add('text-white');
-                themeToggleBtn.classList.remove('text-espresso', 'dark:text-cream');
-
-                themeToggleMobileBtn.classList.add('text-white');
-                themeToggleMobileBtn.classList.remove('text-espresso', 'dark:text-cream');
-            }
-        });
-
-        // 3. Mobile Menu Toggle Logic
-        const mobileMenu = document.getElementById('mobile-menu');
-        const mobileMenuClose = document.getElementById('mobile-menu-close');
-        const mobileLinks = document.querySelectorAll('.mobile-link');
-
-        const openMobileMenu = () => {
-            mobileMenu.classList.remove('translate-x-full');
-        };
-
-        const closeMobileMenu = () => {
-            mobileMenu.classList.add('translate-x-full');
-        };
-
-        mobileMenuBtn.addEventListener('click', openMobileMenu);
-        mobileMenuClose.addEventListener('click', closeMobileMenu);
-        mobileLinks.forEach(link => {
-            link.addEventListener('click', closeMobileMenu);
-        });
-
-        // 4. Manual Theme Toggle Logic
-        const toggleTheme = () => {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('theme', 'light');
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
-            }
-            updateCrowdIndicator();
-        };
-
-        themeToggleBtn.addEventListener('click', toggleTheme);
-        themeToggleMobileBtn.addEventListener('click', toggleTheme);
-
-        // 5. Midnight Radio Event Listeners
-        const radioBtn = document.getElementById('radio-btn');
-        const radioPulse = document.getElementById('radio-pulse');
-        const audio = document.getElementById('bg-audio');
-        let isPlaying = false;
-
-        radioBtn.addEventListener('click', () => {
-            if (isPlaying) {
-                audio.pause();
-                radioBtn.innerHTML = '<i class="ph-fill ph-music-notes text-2xl"></i>';
-                radioPulse.classList.add('hidden');
-            } else {
-                // Dynamic browser interaction check
-                audio.volume = 0.35;
-                audio.play()
-                    .then(() => {
-                        radioBtn.innerHTML = '<i class="ph-fill ph-pause text-2xl"></i>';
-                        radioPulse.classList.remove('hidden');
-
-                        // Quick toast notice for feedback
-                        const toast = document.createElement('div');
-                        toast.className = 'fixed bottom-24 right-6 bg-darkcard text-white px-4 py-2 rounded-lg shadow-lg text-sm z-50 translate-y-4 opacity-0 transition-all duration-300 border border-gray-800';
-                        toast.innerHTML = '🎵 Musik Lofi Diputar: Menemani Malammu';
-                        document.body.appendChild(toast);
-
-                        setTimeout(() => {
-                            toast.classList.remove('translate-y-4', 'opacity-0');
-                        }, 100);
-
-                        setTimeout(() => {
-                            toast.classList.add('opacity-0');
-                            setTimeout(() => toast.remove(), 300);
-                        }, 3500);
-                    })
-                    .catch(e => {
-                        console.log("Audio playback blocked by browser security.", e);
-                    });
-            }
-            isPlaying = !isPlaying;
-        });
-
-        // 6. GSAP Entrance and Scroll Trigger Animations
-        gsap.registerPlugin(ScrollTrigger);
-
-        // Hero Entrance
-        gsap.fromTo(".hero-elem",
-            { y: 40, opacity: 0 },
-            {
-                y: 0,
-                opacity: 1,
-                duration: 1,
-                stagger: 0.15,
-                ease: "power3.out",
-                onStart: function() {
-                    document.querySelectorAll('.hero-elem').forEach(el => el.classList.remove('reveal'));
-                }
-            }
-        );
-
-        // Smooth Reveal on Scroll (excluding Hero items already run)
-        const revealElements = document.querySelectorAll('.reveal:not(.hero-elem)');
-        revealElements.forEach((el) => {
-            gsap.fromTo(el,
-                { autoAlpha: 0, y: 35 },
-                {
-                    duration: 0.8,
-                    autoAlpha: 1,
-                    y: 0,
-                    ease: "power2.out",
-                    scrollTrigger: {
-                        trigger: el,
-                        start: "top 88%",
-                        toggleActions: "play none none none"
+                nav.classList.add('bg-white/90', 'dark:bg-darkbg/90', 'backdrop-blur-md', 'shadow-xl');
+                nav.classList.remove('bg-transparent');
+                navItems.forEach(el => {
+                    if (document.documentElement.classList.contains('dark')) {
+                        el.style.color = '#F5E6D3';
+                    } else {
+                        el.style.color = '#3E2723';
                     }
-                }
-            );
-        });
+                });
+            } else {
+                nav.classList.remove('bg-white/90', 'dark:bg-darkbg/90', 'backdrop-blur-md', 'shadow-xl');
+                nav.classList.add('bg-transparent');
+                navItems.forEach(el => { el.style.color = 'white'; });
+            }
+        };
 
+        const closeMenuOnLink = () => {
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenu) mobileMenu.classList.add('translate-x-full');
+        };
+
+        // DOM CONTENT LOADED EVENT
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Set Tahun Copyright
+            const yearEl = document.getElementById('year');
+            if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+            // 2. Render Menu Utama
+            renderMenu();
+
+            // 3. GSAP & ScrollTrigger Initialization
+            if (typeof gsap !== 'undefined') {
+                gsap.registerPlugin(ScrollTrigger);
+                gsap.from(".hero-elem", { y: 30, opacity: 0, stagger: 0.2, duration: 1 });
+                gsap.utils.toArray(".gsap-reveal").forEach(el => {
+                    gsap.set(el, { visibility: "visible" });
+                    gsap.from(el, { scrollTrigger: el, y: 30, opacity: 0, duration: 0.8 });
+                });
+            }
+
+            // 4. Navbar Scroll Listener
+            window.addEventListener('scroll', updateNav);
+
+            // 5. Pencarian Menu Input
+            const menuSearch = document.getElementById('menu-search');
+            if (menuSearch) {
+                menuSearch.addEventListener('input', (e) => {
+                    const activeTab = document.querySelector('.tab-btn.bg-amber');
+                    const category = activeTab ? activeTab.dataset.category : "all";
+                    renderMenu(category, e.target.value);
+                });
+            }
+
+            // 6. Filter Kategori Menu Tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.onclick = () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.className = "tab-btn px-6 py-3 rounded-full text-sm font-medium bg-white dark:bg-darkcard border dark:border-gray-800 whitespace-nowrap";
+                    });
+                    btn.className = "tab-btn px-6 py-3 rounded-full text-sm font-medium bg-amber text-white whitespace-nowrap";
+                    renderMenu(btn.dataset.category);
+                };
+            });
+
+            // 7. Dark/Light Theme Switcher Logic
+            const toggleTheme = () => {
+                document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            };
+            const themeToggle = document.getElementById('theme-toggle');
+            if (themeToggle) themeToggle.onclick = toggleTheme;
+
+            const themeToggleMobile = document.getElementById('theme-toggle-mobile');
+            if (themeToggleMobile) themeToggleMobile.onclick = toggleTheme;
+
+            // 8. Mobile Menu Controls Fix
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenuClose = document.getElementById('mobile-menu-close');
+
+            if (mobileMenu) {
+                if (mobileMenuBtn) {
+                    mobileMenuBtn.onclick = () => mobileMenu.classList.remove('translate-x-full');
+                }
+                if (mobileMenuClose) {
+                    mobileMenuClose.onclick = () => mobileMenu.classList.add('translate-x-full');
+                }
+                // Klik link navigasi langsung menutup menu overlay
+                document.querySelectorAll('.mobile-link').forEach(link => {
+                    link.addEventListener('click', closeMenuOnLink);
+                });
+            }
+
+            // 9. Bonus Fix: WhatsApp Reservation Integrator
+            const bookingForm = document.getElementById('booking-form');
+            if(bookingForm) {
+                bookingForm.onsubmit = (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('book-name').value;
+                    const date = document.getElementById('book-date').value;
+                    const time = document.getElementById('book-time').value;
+                    const whatsappNumber = "622152961475"; // Diganti nomor kafe asli/tujuan
+                    const message = `Halo Lucky Cat, saya ingin reservasi meja atas nama *${name}* untuk tanggal *${date}* jam *${time}*.`;
+                    window.open(`https://wa.me/${6281237079018}?text=${encodeURIComponent(message)}`, '_blank');
+                };
+            }
+        });
     </script>
 </body>
 </html>
